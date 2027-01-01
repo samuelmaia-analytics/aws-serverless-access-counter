@@ -1,110 +1,63 @@
-# Contador de Acessos Serverless na AWS
+# Contador de acessos na AWS
 
-Projeto desenvolvido como Trabalho de Conclusão de Curso da **Escola da Nuvem**, no programa **AWS re/Start**, turma **BRSAO239**.
+**Português** | [English](README.en.md)
 
-> Uma aplicação simples de contagem de acessos não precisa depender de servidores dedicados e manutenção constante de infraestrutura. Para demonstrar uma alternativa, desenvolvemos uma arquitetura serverless na AWS com entrega web, API, processamento, persistência, segurança, observabilidade e controle de custos. O resultado é uma solução baseada em serviços gerenciados, com escalabilidade sob demanda e menor necessidade de administração de servidores.
+Uma campanha pode receber dez visitas em um dia e milhares no outro. Este projeto desenha uma forma de contar acessos na AWS sem manter um servidor ligado o tempo todo.
 
-## Método CAR
+É o trabalho de conclusão do Grupo 2 no curso AWS re/Start, da Escola da Nuvem, turma BRSAO239. Desenvolvi o projeto e o código, com validação de Mariana Monteiro, e a equipe fez a apresentação.
 
-**Contexto:** uma startup precisa acompanhar acessos a uma página institucional com tráfego variável, sem manter servidores dedicados nem criar uma infraestrutura operacionalmente complexa.
+> **Situação:** projeto e apresentação. A solução não foi colocada em funcionamento na AWS. O repositório traz o código da página e da função que soma os acessos.
 
-**Ação:** foi construída uma arquitetura com 10 serviços AWS: CloudFront, S3, API Gateway, Lambda, DynamoDB, CloudWatch, IAM, WAF, SNS e AWS Budgets.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrama-pt-claro.svg">
+  <img src="assets/diagrama-pt.svg" alt="Arquitetura do contador em três partes: carregar a página, registrar o acesso e apoio previsto. A página e a função Lambda têm código; os outros serviços estão só no desenho." width="840">
+</picture>
 
-**Resultado:** a solução separa frontend, API, processamento e persistência em serviços gerenciados, adiciona proteção de borda, observabilidade, alertas e acompanhamento de custos, evitando a necessidade de manter uma instância de servidor dedicada para esse cenário.
+## Como foi pensado
 
-## O problema
+1. A pessoa abre a página, que seria entregue pelo CloudFront a partir do S3.
+2. Ao clicar no botão, o navegador chama a API.
+3. A função Lambda soma 1 ao total guardado no DynamoDB e devolve o número atualizado.
 
-Uma startup precisa acompanhar acessos a uma página institucional sem manter servidores dedicados e sem criar uma infraestrutura complexa para um volume de tráfego variável.
+## A decisão principal
 
-## A solução
+Se a função lesse o total, somasse 1 e gravasse de volta, dois acessos ao mesmo tempo poderiam ler o mesmo número, e um deles se perderia.
 
-![Arquitetura serverless na AWS](assets/nuvem-aws-arquitetura-serverless.png)
+Por isso, a função pede ao DynamoDB que faça a soma em **uma única operação**, com `ADD` dentro de `UpdateItem`. O código está em [lambda/contador.py](lambda/contador.py).
 
-```text
-Usuário
- → AWS WAF
- → CloudFront
- → S3
- → API Gateway
- → Lambda
- → DynamoDB
- → CloudWatch / SNS / Budgets
+## O que existe e o que foi desenhado
+
+| Parte | Situação |
+|---|---|
+| Função Lambda | código com testes locais |
+| Página web | código pronto, com endereço da API a configurar |
+| S3, CloudFront, API Gateway, DynamoDB e IAM | desenho |
+| WAF, CloudWatch, SNS e Budgets | desenho |
+| Infraestrutura como código | não iniciada |
+
+## Como testar
+
+Os testes simulam o DynamoDB. Não usam a AWS e não geram custo. Requer Python 3.10 ou mais recente:
+
+```bash
+python -m unittest discover -s tests
 ```
 
-## Principais entregas
+Para ver a página, abra `frontend/index.html` no navegador. Sem a API, o botão mostra que a chamada foi simulada.
 
-- Frontend estático preparado para hospedagem no Amazon S3.
-- Distribuição de conteúdo via Amazon CloudFront.
-- Endpoint HTTP via Amazon API Gateway.
-- Função AWS Lambda para incremento do contador.
-- Persistência atômica do total de acessos no Amazon DynamoDB.
-- Controle de permissões com AWS IAM.
-- Observabilidade com Amazon CloudWatch.
-- Estratégia de alertas com Amazon SNS.
-- Controle de custos com AWS Budgets.
-- Camada de proteção de borda com AWS WAF.
+## Limites
 
-## Valor demonstrado
-
-O projeto mostra como substituir uma arquitetura baseada em servidor por serviços gerenciados e orientados a eventos, reduzindo necessidade de administração de infraestrutura e permitindo escalabilidade conforme o uso.
-
-Nenhum percentual ou valor de economia é declarado, porque o custo real depende de região, volume de acessos e configuração final.
-
-## Serviços AWS
-
-**Frontend e entrega:** S3, CloudFront  
-**Backend serverless:** API Gateway, Lambda, DynamoDB  
-**Segurança:** WAF, IAM  
-**Observabilidade e custos:** CloudWatch, SNS, AWS Budgets  
-**Infraestrutura como código:** AWS CDK como caminho de evolução
-
-## Segurança
-
-- Princípio de menor privilégio no IAM.
-- Ausência de credenciais AWS no código-fonte.
-- Parâmetros sensíveis externalizados.
-- Separação entre frontend, backend e infraestrutura.
-- Possibilidade de restrição de CORS e proteção de borda.
-
-## Como revisar este projeto em 5 minutos
-
-1. Veja a arquitetura acima.
-2. Leia `lambda/contador.py` para entender a lógica do contador.
-3. Explore `frontend/` para o fluxo da aplicação.
-4. Consulte `infra/` para a evolução de infraestrutura como código.
-5. Abra a apresentação do TCC em `docs/apresentacao-tcc.pdf`.
-
-## Estrutura
-
-```text
-aws-serverless-access-counter/
-├── assets/
-├── docs/
-├── frontend/
-├── lambda/
-└── infra/
-```
+- Não há medição de desempenho, disponibilidade ou custo. Os números da apresentação são exemplos e estimativas.
+- O contador soma cliques no botão. Ele não conta a abertura da página nem identifica pessoas.
+- Se a mesma chamada for repetida, ela conta de novo.
+- A API aceita chamadas de qualquer site. Antes de um uso real, seria preciso restringir a origem.
 
 ## Grupo 2
 
-- Samuel Maia
-- Mariana Monteiro
-- André Marques
-- Andreza Tavares
-- Maycon Sá
-- Rodrigo Abreu
+Samuel Maia, Mariana Monteiro, André Marques, Andreza Tavares, Maycon Sá e Rodrigo Abreu.
 
-## Aprendizados demonstrados
+[Apresentação do grupo (PDF)](docs/apresentacao-tcc.pdf)
 
-- Arquitetura serverless na AWS.
-- Integração entre API Gateway, Lambda e DynamoDB.
-- Segurança com IAM e WAF.
-- Observabilidade com CloudWatch.
-- Controle de custos em cloud.
-- Organização de arquitetura técnica para apresentação executiva.
+## Licença
 
-## Links
-
-- [Apresentação do TCC](docs/apresentacao-tcc.pdf)
-- [Arquitetura](assets/nuvem-aws-arquitetura-serverless.png)
-- [LinkedIn — Samuel Maia](https://linkedin.com/in/samuelmaia-analytics)
+[MIT](LICENSE)

@@ -1,9 +1,11 @@
 import json
+import logging
 import os
 
 import boto3
 
 
+logger = logging.getLogger(__name__)
 dynamodb = boto3.client("dynamodb")
 TABLE_NAME = os.environ["TABLE_NAME"]
 COUNTER_ID = "coming-soon-page"
@@ -33,6 +35,7 @@ def lambda_handler(event, context):
             },
         )
     except Exception:
+        logger.exception("Falha ao contabilizar o acesso")
         return build_response(
             500,
             {
