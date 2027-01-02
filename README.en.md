@@ -9,8 +9,10 @@ It is the final project of Group 2 in the AWS re/Start course at Escola da Nuvem
 > **Status:** design and presentation. The solution was not deployed on AWS. The repository contains the code for the page and for the function that adds up the accesses.
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="assets/diagrama-en-claro-celular.svg">
+  <source media="(max-width: 640px)" srcset="assets/diagrama-en-celular.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/diagrama-en-claro.svg">
-  <img src="assets/diagrama-en.svg" alt="Counter architecture in three parts: load the page, record the access and planned support. The page and the Lambda function have code; the other services are design only." width="840">
+  <img src="assets/diagrama-en.svg" alt="Counter architecture in three parts: load the page, record the access and planned support. The page and the Lambda function have code; the other services are design only." width="960">
 </picture>
 
 ## How it was designed
