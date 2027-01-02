@@ -9,8 +9,10 @@ Uma campanha pode receber dez visitas em um dia e milhares no outro. Este projet
 > **Situação:** projeto e apresentação. A solução não foi colocada em funcionamento na AWS. O repositório traz o código da página e da função que soma os acessos.
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="assets/diagrama-pt-claro-celular.svg">
+  <source media="(max-width: 640px)" srcset="assets/diagrama-pt-celular.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/diagrama-pt-claro.svg">
-  <img src="assets/diagrama-pt.svg" alt="Arquitetura do contador em três partes: carregar a página, registrar o acesso e apoio previsto. A página e a função Lambda têm código; os outros serviços estão só no desenho." width="840">
+  <img src="assets/diagrama-pt.svg" alt="Arquitetura do contador em três partes: carregar a página, registrar o acesso e apoio previsto. A página e a função Lambda têm código; os outros serviços estão só no desenho." width="960">
 </picture>
 
 ## Como foi pensado
